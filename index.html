@@ -2,36 +2,129 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Euro Truck Life</title>
+<title>Truck Simulator</title>
+
+<!-- Telegram -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<!-- Leaflet карта -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
 <style>
-body { background:#111; color:white; text-align:center; font-family:Arial; }
-button { padding:15px; font-size:18px; margin:10px; border-radius:10px; }
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #111;
+    color: white;
+    text-align: center;
+}
+
+#map {
+    height: 400px;
+}
+
+.panel {
+    padding: 10px;
+    background: #222;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+}
 </style>
 </head>
+
 <body>
 
-<h2>🚛 Euro Truck Life</h2>
-<p id="money">💰 Деньги: 0</p>
+<h2>🚛 Truck Simulator</h2>
 
-<button onclick="work()">📦 Взять заказ</button>
-<button onclick="boost()">⚡ Ускорить</button>
+<div class="panel">
+    💶 Деньги: <span id="money">1000</span> |
+    ⛽ Топливо: <span id="fuel">100</span> |
+    ⚡ Усталость: <span id="fatigue">0</span>
+</div>
+
+<div id="map"></div>
+
+<div class="panel">
+    <button onclick="fuelUp()">⛽ Заправка</button>
+    <button onclick="rest()">😴 Отдых</button>
+    <button onclick="donate()">💰 Донат</button>
+</div>
 
 <script>
-let money = 0;
+const tg = window.Telegram.WebApp;
+tg.expand();
 
-function work() {
-  money += 100;
-  update();
+const user = tg.initDataUnsafe.user;
+const user_id = user ? user.id : 1;
+
+// 👉 ВСТАВЬ СЮДА СВОЙ СЕРВЕР
+const server = "https://ТВОЙ-СЕРВЕР.onrender.com";
+
+// ===== КАРТА =====
+const map = L.map('map').setView([52.52, 13.405], 4);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+}).addTo(map);
+
+const cities = [
+    {name: "Берлин", coords: [52.52, 13.405]},
+    {name: "Париж", coords: [48.8566, 2.3522]},
+    {name: "Прага", coords: [50.0755, 14.4378]},
+    {name: "Варшава", coords: [52.2297, 21.0122]},
+    {name: "Амстердам", coords: [52.3676, 4.9041]}
+];
+
+cities.forEach(city => {
+    const marker = L.marker(city.coords).addTo(map);
+
+    marker.bindPopup(`
+        <b>${city.name}</b><br>
+        <button onclick="goCity('${city.name}')">🚚 Поехать</button>
+    `);
+});
+
+// ===== ДЕЙСТВИЯ =====
+
+async function loadPlayer() {
+    try {
+        const res = await fetch(server + "/player/" + user_id);
+        const p = await res.json();
+
+        document.getElementById("money").innerText = p.money;
+        document.getElementById("fuel").innerText = p.fuel;
+        document.getElementById("fatigue").innerText = p.fatigue;
+    } catch(e) {
+        console.log("сервер не подключен");
+    }
 }
 
-function boost() {
-  money += 300;
-  update();
+function goCity(city) {
+    alert("🚚 Едем в " + city);
 }
 
-function update() {
-  document.getElementById("money").innerText = "💰 Деньги: " + money;
+async function fuelUp() {
+    await fetch(server + "/fuel/" + user_id, {method: "POST"});
+    loadPlayer();
 }
+
+async function rest() {
+    await fetch(server + "/rest/" + user_id, {method: "POST"});
+    loadPlayer();
+}
+
+function donate() {
+    window.open("https://t.me/your_donate_link");
+}
+
+loadPlayer();
 </script>
 
 </body>
