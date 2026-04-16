@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Euro Truck Life</title>
+<style>
+body { background:#111; color:white; text-align:center; font-family:Arial; }
+button { padding:15px; font-size:18px; margin:10px; border-radius:10px; }
+</style>
+</head>
+<body>
+
+<h2>🚛 Euro Truck Life</h2>
+<p id="money">💰 Деньги: 0</p>
+
+<button onclick="work()">📦 Взять заказ</button>
+<button onclick="boost()">⚡ Ускорить</button>
+
+<script>
+let money = 0;
+
+function work() {
+  money += 100;
+  update();
+}
+
+function boost() {
+  money += 300;
+  update();
+}
+
+function update() {
+  document.getElementById("money").innerText = "💰 Деньги: " + money;
+}
+</script>
+
+</body>
+</html>
